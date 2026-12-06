@@ -2,6 +2,7 @@ package api;
 
 import com.example.project.model.ProductRequest;
 import com.fasterxml.jackson.databind.JsonNode;
+import config.ConfigReader;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -14,6 +15,8 @@ import org.springframework.web.client.HttpClientErrorException;
 
 import java.util.List;
 
+import static config.ConfigReader.*;
+
 
 public class PatchGoodTest extends BaseApiTest {
 
@@ -22,8 +25,8 @@ public class PatchGoodTest extends BaseApiTest {
     private String uniqueName;
     private List<String> allTestName;
 
-    private static final Double PRICE = DataHelper.generateRandomDouble();
-    String url = BASE_URL + "/goods/{id}";
+    private static final double PRICE = getGoodPrice();
+    String url = CONFIG.apiUrl() + "/goods/{id}";
     private List<String> allTestId;
     private int uniqueId;
     private String testSecondName;
@@ -31,7 +34,7 @@ public class PatchGoodTest extends BaseApiTest {
     private String generateUniqueName(List<String> existingNames) {
         String newName;
         do {
-            newName = DataHelper.randomString(5);
+            newName = getGoodName();
         } while (existingNames.contains(newName));
         return newName;
     }
@@ -46,7 +49,10 @@ public class PatchGoodTest extends BaseApiTest {
 
     @BeforeEach
     public void searchGoodsList() {
-        String url = BASE_URL + "/goods/list?page=0&size=500";
+
+        ConfigReader.printConfig();
+
+        String url = CONFIG.apiUrl() + "/goods/list?page=0&size=500";
 
         HttpHeaders headers = createAuthHeader();
         HttpEntity<Void> entity = new HttpEntity<>(headers);

@@ -1,5 +1,6 @@
 package ui;
 
+import config.ConfigReader;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -10,12 +11,13 @@ import org.openqa.selenium.chrome.ChromeDriver;
 
 import java.time.Duration;
 
+import static config.ConfigReader.CONFIG;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class SelenuimNegativeAuthorizationTest {
 
-    String validLogin = "admin";
-    String validPassword = "secret123";
+    String validLogin = CONFIG.login();
+    String validPassword = CONFIG.password();
     String invalidLogin = "admi";
     String invalidPassword = "secret12";
 
@@ -23,10 +25,14 @@ public class SelenuimNegativeAuthorizationTest {
 
     @BeforeEach
     void authorization() {
+
+        ConfigReader.printConfig();
+
         driver = new ChromeDriver();
-        driver.get("http://localhost:8080/login");
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+        driver.get(CONFIG.baseUrl());
+        driver.manage().timeouts().implicitlyWait(Duration.ofMillis(CONFIG.timeout()));
     }
+
 
     @AfterEach
     void teardown() {

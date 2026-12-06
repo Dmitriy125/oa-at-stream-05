@@ -3,6 +3,7 @@ package ui;
 import api.DataHelper;
 import com.codeborne.selenide.Selenide;
 import com.codeborne.selenide.SelenideElement;
+import config.ConfigReader;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -10,20 +11,25 @@ import org.junit.jupiter.api.Test;
 import org.openqa.selenium.Alert;
 
 
+import static api.DataHelper.addGood;
 import static com.codeborne.selenide.Condition.*;
 import static com.codeborne.selenide.Selenide.*;
+import static config.ConfigReader.*;
 
 
 public class SelenideTest {
 
-    String goodName = DataHelper.randomString(10);
-    Integer goodPrice = DataHelper.generateRandomInteger();
+    String goodName = getGoodName();
+    String goodPrice = String.valueOf(getGoodPrice());
 
     @BeforeEach
     void authorization() {
-        open("http://localhost:8080/login");
-        $x("//*[@id='username']").sendKeys("admin");
-        $x("//*[@id='password']").sendKeys("secret123");
+
+        ConfigReader.printConfig();
+
+        open(CONFIG.baseUrl());
+        $x("//*[@id='username']").sendKeys(CONFIG.login());
+        $x("//*[@id='password']").sendKeys(CONFIG.password());
         $x("//*[@type='submit']").click();
     }
 
@@ -36,7 +42,7 @@ public class SelenideTest {
     @Test
     void addAndMappingGoodSelenide() {
         $x("//*[@id='n-name']").sendKeys(goodName);
-        $x("//*[@id='n-price']").sendKeys(goodPrice.toString());
+        $x("//*[@id='n-price']").sendKeys(goodPrice);
         $x("//*[@id='add-btn']").click();
 
 
@@ -56,12 +62,12 @@ public class SelenideTest {
         $x("//a[@href='/' and text()='Вернуться на сайт']").click();
 
         SelenideElement button = $x("//*[@id='products-list']//button[@data-action='add-to-cart']");
-        String goodName = button.getAttribute("data-name");
-        String goodPrice = button.getAttribute("data-price") + " ₽";
+        String dataName = button.getAttribute("data-name");
+        String dataPrice = button.getAttribute("data-price") + " ₽";
         button.click();
 
-        $x("//div[@id='toast-container']//div[contains(text(), 'добавлен в корзину') and contains(text(), '" + goodName + "')]")
-                .should(exist.because("Товар " + goodName + " не был добавлен в корзину"));
+        $x("//div[@id='toast-container']//div[contains(text(), 'добавлен в корзину') and contains(text(), '" + dataName + "')]")
+                .should(exist.because("Товар " + dataName + " не был добавлен в корзину"));
 
         $x("//span[@id='cart-count']")
                 .shouldHave(exactText("1").because("Количество товаров в корзине не равно 1"));
@@ -69,10 +75,10 @@ public class SelenideTest {
         $x("//*[@id='open-cart-btn']").click();
 
         $x("//*[@id='cart-items']//b")
-                .shouldHave(exactText(goodName).because("В корзине лежит не тот товар, который был добавлен в корзину"));
+                .shouldHave(exactText(dataName).because("В корзине лежит не тот товар, который был добавлен в корзину"));
 
         $x("//div[@id='cart-items']//div[contains(@style, 'text-align:right')]")
-                .shouldHave(exactText(goodPrice).because("Сумма товара отличается от " + goodPrice));
+                .shouldHave(exactText(dataPrice).because("Сумма товара отличается от " + dataPrice));
     }
 
     @Tag("selenide-ui")
@@ -81,12 +87,12 @@ public class SelenideTest {
         $x("//a[@href='/' and text()='Вернуться на сайт']").click();
 
         SelenideElement button = $x("//*[@id='products-list']//button[@data-action='add-to-cart']");
-        String goodName = button.getAttribute("data-name");
-        String goodPrice = button.getAttribute("data-price") + " ₽";
+        String dataName = button.getAttribute("data-name");
+        String dataPrice = button.getAttribute("data-price") + " ₽";
         button.click();
 
-        $x("//div[@id='toast-container']//div[contains(text(), 'добавлен в корзину') and contains(text(), '" + goodName + "')]")
-                .should(exist.because("Товар " + goodName + " не был добавлен в корзину"));
+        $x("//div[@id='toast-container']//div[contains(text(), 'добавлен в корзину') and contains(text(), '" + dataName + "')]")
+                .should(exist.because("Товар " + dataName + " не был добавлен в корзину"));
 
         $x("//span[@id='cart-count']")
                 .shouldHave(exactText("1").because("Количество товаров в корзине не равно 1"));
@@ -94,10 +100,10 @@ public class SelenideTest {
         $x("//*[@id='open-cart-btn']").click();
 
         $x("//*[@id='cart-items']//b")
-                .shouldHave(exactText(goodName).because("В корзине лежит не тот товар, который был добавлен в корзину"));
+                .shouldHave(exactText(dataName).because("В корзине лежит не тот товар, который был добавлен в корзину"));
 
         $x("//div[@id='cart-items']//div[contains(@style, 'text-align:right')]")
-                .shouldHave(exactText(goodPrice).because("Сумма товара отличается от " + goodPrice));
+                .shouldHave(exactText(dataPrice).because("Сумма товара отличается от " + dataPrice));
 
         refresh();
 
@@ -109,11 +115,11 @@ public class SelenideTest {
     @Test
     void placingOrderMoreThan300() {
 
-        String nameGood = DataHelper.randomString(7);
+        String nameGood = getGoodName();
         double priceGood = 102;
         int actualPriceGood = (int) priceGood;
 
-        DataHelper.addGood(nameGood, priceGood);
+        addGood(nameGood, actualPriceGood);
 
         $x("//a[@href='/' and text()='Вернуться на сайт']").click();
 

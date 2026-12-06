@@ -11,22 +11,23 @@ import org.springframework.web.client.RestTemplate;
 
 import java.util.Base64;
 
+import static config.ConfigReader.CONFIG;
+
 public abstract class BaseApiTest {
-    protected static final String BASE_URL = "http://localhost:8080";
     protected static final Logger log = LoggerFactory.getLogger(GetGoodsListTest.class);
     protected RestTemplate restTemplate;
 
     @BeforeEach
     void setUp() {
         restTemplate = new RestTemplateBuilder()
-                .rootUri(BASE_URL)
+                .rootUri(CONFIG.apiUrl())
                 .additionalMessageConverters(new MappingJackson2HttpMessageConverter())
                 .build();
     }
 
     protected HttpHeaders createAuthHeader() {
-        final String USERNAME = "admin";
-        final String PASSWORD = "secret123";
+        final String USERNAME = CONFIG.login();
+        final String PASSWORD = CONFIG.password();
         HttpHeaders headers = new HttpHeaders();
         headers.set("Accept", "application/json");
         headers.setContentType(MediaType.APPLICATION_JSON);

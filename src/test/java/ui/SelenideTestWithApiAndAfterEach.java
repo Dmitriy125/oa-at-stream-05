@@ -3,6 +3,7 @@ package ui;
 import api.DataHelper;
 import com.codeborne.selenide.CollectionCondition;
 import com.codeborne.selenide.ElementsCollection;
+import config.ConfigReader;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,16 +15,17 @@ import static api.DataHelper.addGood;
 import static api.DataHelper.deleteGood;
 import static com.codeborne.selenide.Condition.exactText;
 import static com.codeborne.selenide.Selenide.*;
+import static config.ConfigReader.*;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 public class SelenideTestWithApiAndAfterEach {
 
-    String nameGoodFirst = DataHelper.randomString(7);
-    double priceGoodFirst = DataHelper.generateRandomDouble();
-    String nameGoodSecond = DataHelper.randomString(7);
-    double priceGoodSecond = DataHelper.generateRandomDouble();
-    String nameGoodThird = DataHelper.randomString(7);
-    double priceGoodThird = DataHelper.generateRandomDouble();
+    String nameGoodFirst = getGoodName();
+    String nameGoodSecond = getGoodName();
+    String nameGoodThird = getGoodName();
+    String priceGoodFirst = String.valueOf(getGoodPrice());
+    String priceGoodSecond = String.valueOf(getGoodPrice());
+    String priceGoodThird = String.valueOf(getGoodPrice());
     String createGoodIdFirst;
     String createGoodIdSecond;
     String createGoodIdThird;
@@ -32,18 +34,20 @@ public class SelenideTestWithApiAndAfterEach {
     @BeforeEach
     void dataPreparationAndAuthorization() {
 
-        Response response = addGood(nameGoodFirst, priceGoodFirst);
+        ConfigReader.printConfig();
+
+        Response response = addGood(nameGoodFirst, Double.parseDouble(priceGoodFirst));
         createGoodIdFirst = response.path("data.id").toString();
 
-        Response response2 = addGood(nameGoodSecond, priceGoodSecond);
+        Response response2 = addGood(nameGoodSecond, Double.parseDouble(priceGoodSecond));
         createGoodIdSecond = response2.path("data.id").toString();
 
-        Response response3 = addGood(nameGoodThird, priceGoodThird);
+        Response response3 = addGood(nameGoodThird, Double.parseDouble(priceGoodThird));
         createGoodIdThird = response3.path("data.id").toString();
 
-        open("http://localhost:8080/login");
-        $x("//*[@id='username']").sendKeys("admin");
-        $x("//*[@id='password']").sendKeys("secret123");
+        open(CONFIG.baseUrl());
+        $x("//*[@id='username']").sendKeys(CONFIG.login());
+        $x("//*[@id='password']").sendKeys(CONFIG.password());
         $x("//*[@type='submit']").click();
     }
 

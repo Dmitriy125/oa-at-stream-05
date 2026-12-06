@@ -2,6 +2,7 @@ package ui;
 
 import api.DataHelper;
 import com.codeborne.selenide.SelenideElement;
+import config.ConfigReader;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -9,21 +10,24 @@ import org.junit.jupiter.api.Test;
 
 import static com.codeborne.selenide.Condition.*;
 import static com.codeborne.selenide.Selenide.*;
+import static config.ConfigReader.*;
 
 public class SelenideTestAddGoodInAdminConsole {
 
     String modifyId;
-    String nameGoodCreate = DataHelper.randomString(7);
-    double priceGoodCreate = DataHelper.generateRandomDouble();
-    String nameGoodModify = DataHelper.randomString(7);
-    double priceGoodModify = DataHelper.generateRandomDouble();
+    String nameGoodCreate = getGoodName();
+    String priceGoodCreate = String.valueOf(getGoodPrice());
+    String nameGoodModify = getGoodName();
+    String priceGoodModify = String.valueOf(getGoodPrice());
 
     @BeforeEach
     void dataPreparationAndAuthorization() {
 
-        open("http://localhost:8080/login");
-        $x("//*[@id='username']").sendKeys("admin");
-        $x("//*[@id='password']").sendKeys("secret123");
+        ConfigReader.printConfig();
+
+        open(CONFIG.baseUrl());
+        $x("//*[@id='username']").sendKeys(CONFIG.login());
+        $x("//*[@id='password']").sendKeys(CONFIG.password());
         $x("//*[@type='submit']").click();
     }
 
@@ -37,7 +41,7 @@ public class SelenideTestAddGoodInAdminConsole {
     void addGoodInAdminConsole() {
 
         $x("//input[@id='n-name']").sendKeys(nameGoodCreate);
-        $x("//input[@id='n-price']").sendKeys(String.valueOf(priceGoodCreate));
+        $x("//input[@id='n-price']").sendKeys(priceGoodCreate);
         $x("//button[@id='add-btn']").click();
 
         $x("//div[text()[contains(., 'Товар успешно добавлен!')]]")

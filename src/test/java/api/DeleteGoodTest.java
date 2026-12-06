@@ -1,6 +1,7 @@
 package api;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import config.ConfigReader;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -12,11 +13,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.HttpClientErrorException;
 import java.util.List;
 
+import static config.ConfigReader.CONFIG;
+
 
 public class DeleteGoodTest extends BaseApiTest {
 
     private int testId;
-    String url = BASE_URL + "/goods/{id}";
+    String url = CONFIG.apiUrl() + "/goods/{id}";
     private List<String> allTestId;
     private int uniqueId;
 
@@ -30,7 +33,10 @@ public class DeleteGoodTest extends BaseApiTest {
 
     @BeforeEach
     public void searchGoodsList() {
-        String url = BASE_URL + "/goods/list?page=0&size=500";
+
+        ConfigReader.printConfig();
+
+        String url = CONFIG.apiUrl() + "/goods/list?page=0&size=500";
 
         HttpHeaders headers = createAuthHeader();
         HttpEntity<Void> entity = new HttpEntity<>(headers);

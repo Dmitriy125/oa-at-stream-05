@@ -1,6 +1,7 @@
 package ui;
 
 import api.DataHelper;
+import config.ConfigReader;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -13,20 +14,24 @@ import org.openqa.selenium.chrome.ChromeDriver;
 import java.time.Duration;
 import java.util.Random;
 
+import static config.ConfigReader.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class SeleniumTest {
-    String goodName = DataHelper.randomString(10);
-    Integer goodPrice = DataHelper.generateRandomInteger();;
+    String goodName = getGoodName();
+    String goodPrice = String.valueOf(getGoodPrice());
 
     WebDriver driver;
     @BeforeEach
     void authorization() {
+
+        ConfigReader.printConfig();
+
         driver = new ChromeDriver();
-        driver.get("http://localhost:8080/login");
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
-        driver.findElement(By.xpath("//*[@id='username']")).sendKeys("admin");
-        driver.findElement(By.xpath("//*[@id='password']")).sendKeys("secret123");
+        driver.get(CONFIG.baseUrl());
+        driver.manage().timeouts().implicitlyWait(Duration.ofMillis(CONFIG.timeout()));
+        driver.findElement(By.xpath("//*[@id='username']")).sendKeys(CONFIG.login());
+        driver.findElement(By.xpath("//*[@id='password']")).sendKeys(CONFIG.password());
         driver.findElement(By.xpath("//*[@type='submit']")).click();
     }
 
@@ -40,7 +45,7 @@ public class SeleniumTest {
     @Test
     void addAndMappingGood(){
         driver.findElement(By.xpath("//*[@id='n-name']")).sendKeys(goodName);
-        driver.findElement(By.xpath("//*[@id='n-price']")).sendKeys(goodPrice.toString());
+        driver.findElement(By.xpath("//*[@id='n-price']")).sendKeys(goodPrice);
         driver.findElement(By.xpath("//*[@id='add-btn']")).click();
 
 

@@ -32,6 +32,7 @@ public class ExecutionFirstThreeMethods {
     @Test
     void test1() {
         int nTest = random.nextInt(1, 101);
+
         if (FirstTask.isEven(nTest)) System.out.println("Число " + nTest + " является четным");
         else System.out.println("Число " + nTest + " является не четным");
     }

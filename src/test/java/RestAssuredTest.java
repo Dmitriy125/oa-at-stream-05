@@ -5,6 +5,7 @@ import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import org.junit.jupiter.api.Test;
 
+import static config.ConfigReader.CONFIG;
 import static io.restassured.RestAssured.*;
 import static org.hamcrest.Matchers.*;
 import static org.assertj.core.api.Assertions.*;
@@ -14,8 +15,8 @@ public class RestAssuredTest {
     public record Request1(String name, Double price) {
     }
 
-    private RequestSpecification basicRQ = new RequestSpecBuilder()
-            .setBaseUri("http://localhost:8080")
+    public static RequestSpecification basicRQ = new RequestSpecBuilder()
+            .setBaseUri(CONFIG.apiUrl())
             .log(LogDetail.ALL)
             .addQueryParam("page", 0)
             .build();
@@ -24,7 +25,7 @@ public class RestAssuredTest {
     @Test
     void testGivenWhenThen() {
         given()
-                .baseUri("http://localhost:8080")
+                .baseUri(CONFIG.apiUrl())
                 .log().all()
                 .queryParam("page", 0)
                 .queryParam("size", 100)
@@ -54,9 +55,9 @@ public class RestAssuredTest {
     given()
             .spec(basicRQ)
             .auth()
-            .basic("admin", "secret123")
+            .basic(CONFIG.login(), CONFIG.password())
             .contentType(ContentType.JSON)
-            .body(new Request1("Window", 79.99))
+            .body(new Request1("Window", 102.00))
             .post("/goods/add")
             .then()
             .log().all()
@@ -80,7 +81,7 @@ public class RestAssuredTest {
         given()
                 .spec(basicRQ)
                 .auth()
-                .basic("admin", "secret123")
+                .basic(CONFIG.login(), CONFIG.password())
                 .contentType(ContentType.JSON)
                 .body(new Request1("Door", 59.99))
                 .post("/goods/add")

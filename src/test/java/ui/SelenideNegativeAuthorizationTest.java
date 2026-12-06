@@ -1,5 +1,6 @@
 package ui;
 
+import config.ConfigReader;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -7,19 +8,23 @@ import org.junit.jupiter.api.Test;
 
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Selenide.*;
+import static config.ConfigReader.CONFIG;
 
 
 public class SelenideNegativeAuthorizationTest {
 
-    String validLogin = "admin";
-    String validPassword = "secret123";
+    String validLogin = CONFIG.login();
+    String validPassword = CONFIG.password();
     String invalidLogin = "admi";
     String invalidPassword = "secret12";
 
 
     @BeforeEach
     void authorization() {
-        open("http://localhost:8080/login");
+
+        ConfigReader.printConfig();
+
+        open(CONFIG.baseUrl());
     }
 
     @AfterEach

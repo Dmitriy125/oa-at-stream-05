@@ -37,6 +37,7 @@ dependencies {
     implementation("com.codeborne:selenide:7.18.1")
     testImplementation("org.slf4j:slf4j-api:2.0.9")
     testImplementation("ch.qos.logback:logback-classic:1.4.11")
+    testImplementation("org.aeonbits.owner:owner:1.0.12")
     testImplementation("org.apache.httpcomponents.client5:httpclient5:5.3.1")
     implementation(kotlin("stdlib-jdk8"))
 }

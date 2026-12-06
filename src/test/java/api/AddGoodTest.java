@@ -2,18 +2,27 @@ package api;
 
 import com.example.project.model.ProductRequest;
 import com.example.project.model.ResultMapStringLong;
+import config.ConfigReader;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.*;
 import org.springframework.web.client.HttpClientErrorException.*;
 
+import static config.ConfigReader.*;
+
 
 public class AddGoodTest extends BaseApiTest {
 
-    private static final String NAME = DataHelper.randomString(5);
-    private static final Double PRICE = DataHelper.generateRandomDouble();
-    String url = BASE_URL + "/goods/add";
+    private static final String NAME = getGoodName();
+    private static final double PRICE = getGoodPrice();
+    String url = CONFIG.apiUrl() + "/goods/add";
+
+    @BeforeEach
+    public void before() {
+        ConfigReader.printConfig();
+    }
 
     @Tag("api")
     @Test
